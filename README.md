@@ -12,8 +12,8 @@ cars, search/filter, view details and send enquiries or test-drive requests.
 | Auth      | Django sessions (HttpOnly cookie) + CSRF, PBKDF2 password hashing |
 | Tests     | 43 Django API tests, 21 Vitest component tests, 8 Playwright end-to-end tests |
 
-> The project document recommends Django + HTML/CSS/Bootstrap. The frontend was replaced with React
-> at the team's request — get the instructor's approval for this stack change (Section 9 of the document).
+The project plan (scope, requirements, work breakdown, schedule, risks and testing) is in
+[`PLAN.md`](PLAN.md).
 
 ![Dashboard](docs/screenshots/05-dashboard.png)
 
