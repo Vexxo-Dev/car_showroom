@@ -1,0 +1,34 @@
+# Car Showroom Management System — single container (Django + built React app).
+#
+#   docker compose up -d --build
+#
+# Data (SQLite database, uploaded vehicle images, generated secret key) lives in
+# the named volume `csms-data`, so rebuilds do not lose it.
+services:
+  app:
+    build: .
+    image: csms:latest
+    container_name: csms
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      # Add the public hostname / IP this is served on.
+      DJANGO_ALLOWED_HOSTS: "localhost,127.0.0.1,[::1],84.13.130.58"
+      DJANGO_CSRF_TRUSTED_ORIGINS: "http://84.13.130.58:8000"
+      # IMPORTANT: with DJANGO_DEBUG=0 Django marks the session and CSRF cookies
+      # Secure, so staff login only works over HTTPS. Terminate TLS in front of
+      # this container (it already honours X-Forwarded-Proto), or set
+      # DJANGO_DEBUG=1 for a plain-HTTP demo.
+      DJANGO_DEBUG: "0"
+      # Set a fixed key to keep sessions valid across volume resets:
+      # DJANGO_SECRET_KEY: "change-me"
+      DJANGO_TIME_ZONE: "Africa/Cairo"
+      WEB_CONCURRENCY: "3"
+      # First run only: create the fictional demo data and demo logins.
+      SEED_DEMO: "0"
+    volumes:
+      - csms-data:/data
+
+volumes:
+  csms-data:
