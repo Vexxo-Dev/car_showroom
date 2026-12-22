@@ -185,6 +185,7 @@ Environment variables (all optional in development):
 | `SHOWROOM_OPENING_HOUR` / `SHOWROOM_CLOSING_HOUR` | `9` / `20` | Test-drive booking hours          |
 | `DJANGO_CSRF_TRUSTED_ORIGINS`| `http://localhost:5173,…`  | Origins allowed to send writes            |
 | `PUBLIC_SUBMIT_RATE`         | `20/hour`                  | Rate limit for public forms per IP        |
+| `DJANGO_NUM_PROXIES`         | `0`                        | Reverse proxies in front of Django. Set `1` behind nginx or similar, otherwise all visitors share one rate limit |
 
 ## Known limitations
 

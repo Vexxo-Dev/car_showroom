@@ -36,7 +36,6 @@ class KnownDefectTests(BaseAPITest):
         self.assertEqual(res.status_code, 204)
         self.assertEqual([(i.id, i.is_primary) for i in self.vehicle.images.all()], [(other.id, True)])
 
-    @expectedFailure
     def test_d02_rate_limit_ignores_forged_forwarded_header(self):
         codes = [self.client.post("/api/auth/login/", {"username": "staff", "password": "x"}, format="json",
                                   HTTP_X_FORWARDED_FOR=f"10.0.0.{i}").status_code for i in range(11)]

@@ -127,6 +127,9 @@ REST_FRAMEWORK = {
         "public_submit": os.environ.get("PUBLIC_SUBMIT_RATE", "20/hour"),
         "login": os.environ.get("LOGIN_RATE", "10/minute"),
     },
+    # Number of trusted reverse proxies in front of Django. With 0 the X-Forwarded-For header is ignored,
+    # so a client cannot escape the rate limits above by forging it.
+    "NUM_PROXIES": int(os.environ.get("DJANGO_NUM_PROXIES", 0)),
     "EXCEPTION_HANDLER": "config.exceptions.api_exception_handler",
 }
 
