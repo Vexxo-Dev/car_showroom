@@ -104,10 +104,10 @@ class KnownDefectTests(BaseAPITest):
         res = self.client.post(f"/api/enquiries/{enquiry.id}/link-customer/", {"customer": "abc"}, format="json")
         self.assertEqual(res.status_code, 400)
 
-    @expectedFailure
     def test_d10_login_with_non_text_username_is_a_validation_error(self):
-        res = self.client.post("/api/auth/login/", {"username": 123, "password": "x"}, format="json")
-        self.assertEqual(res.status_code, 400)
+        for body in ({"username": 123, "password": "x"}, {"username": "staff", "password": 123}, [1]):
+            with self.subTest(body=body):
+                self.assertEqual(self.client.post("/api/auth/login/", body, format="json").status_code, 400)
 
     @expectedFailure
     def test_d11_role_permissions_must_be_a_list(self):

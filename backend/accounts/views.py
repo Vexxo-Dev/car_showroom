@@ -45,9 +45,10 @@ class LoginView(APIView):
         except exceptions.PermissionDenied:
             return Response({"detail": "Your session expired. Refresh the page and try again."},
                             status=status.HTTP_403_FORBIDDEN)
-        username = (request.data.get("username") or "").strip()
-        password = request.data.get("password") or ""
-        if not username or not password:
+        data = request.data if isinstance(request.data, dict) else {}
+        username, password = data.get("username"), data.get("password")
+        username = username.strip() if isinstance(username, str) else ""
+        if not username or not password or not isinstance(password, str):
             return Response({"detail": "Username and password are required."}, status=status.HTTP_400_BAD_REQUEST)
         user = authenticate(request, username=username, password=password)
         if user is None:
