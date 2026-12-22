@@ -147,8 +147,12 @@ SHOWROOM_CLOSING_HOUR = int(os.environ.get("SHOWROOM_CLOSING_HOUR", 20))
 SECURE_CONTENT_TYPE_NOSNIFF = True
 X_FRAME_OPTIONS = "DENY"
 if not DEBUG:
-    SESSION_COOKIE_SECURE = True
-    CSRF_COOKIE_SECURE = True
+    # Secure cookies by default; they require HTTPS, so a plain-HTTP deployment
+    # (behind a firewall, or a demo without TLS) must opt out explicitly or the
+    # browser will refuse to send the session and CSRF cookies back.
+    SECURE_COOKIES = env_bool("DJANGO_SECURE_COOKIES", True)
+    SESSION_COOKIE_SECURE = SECURE_COOKIES
+    CSRF_COOKIE_SECURE = SECURE_COOKIES
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 LOGGING = {

@@ -10,22 +10,28 @@ services:
     image: csms:latest
     container_name: csms
     restart: unless-stopped
+    # Both host ports reach the same single-process app (API + React build).
     ports:
-      - "8000:8000"
+      - "7000:8000"
+      - "6000:8000"
     environment:
       # Add the public hostname / IP this is served on.
       DJANGO_ALLOWED_HOSTS: "localhost,127.0.0.1,[::1],84.13.130.58"
-      DJANGO_CSRF_TRUSTED_ORIGINS: "http://84.13.130.58:8000"
-      # IMPORTANT: with DJANGO_DEBUG=0 Django marks the session and CSRF cookies
-      # Secure, so staff login only works over HTTPS. Terminate TLS in front of
-      # this container (it already honours X-Forwarded-Proto), or set
-      # DJANGO_DEBUG=1 for a plain-HTTP demo.
+      DJANGO_CSRF_TRUSTED_ORIGINS: "http://84.13.130.58:7000,http://84.13.130.58:6000"
       DJANGO_DEBUG: "0"
+      # Served over plain HTTP, so the session/CSRF cookies must not be marked
+      # Secure or no browser would send them back and staff login would fail.
+      # Set this to 1 (the default) once TLS terminates in front of the
+      # container -- SECURE_PROXY_SSL_HEADER is already configured for that.
+      DJANGO_SECURE_COOKIES: "0"
       # Set a fixed key to keep sessions valid across volume resets:
       # DJANGO_SECRET_KEY: "change-me"
       DJANGO_TIME_ZONE: "Africa/Cairo"
       WEB_CONCURRENCY: "3"
-      # First run only: create the fictional demo data and demo logins.
+      # Demo data is seeded once into the csms-data volume. Leave this at 0:
+      # the seeder runs on every container start, and re-running it drifts the
+      # demo records. Set it to 1 for a fresh volume, or re-seed on demand with
+      #   docker compose exec app manage seed_demo --reset
       SEED_DEMO: "0"
     volumes:
       - csms-data:/data

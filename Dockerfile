@@ -52,10 +52,11 @@ RUN pip install --no-cache-dir -r requirements.txt "gunicorn>=23,<24"
 COPY backend/ ./
 COPY --from=frontend-build /app/frontend/dist /app/frontend/dist
 COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+COPY docker-manage.sh /usr/local/bin/manage
 
 # The SQLite database, the generated secret key and uploaded vehicle images all
 # live in /data so they survive container replacement.
-RUN chmod +x /usr/local/bin/docker-entrypoint.sh \
+RUN chmod +x /usr/local/bin/docker-entrypoint.sh /usr/local/bin/manage \
  && useradd --create-home --uid 10001 app \
  && mkdir -p /data/media \
  && chown -R app:app /data /app
