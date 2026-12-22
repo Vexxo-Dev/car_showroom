@@ -98,7 +98,6 @@ class KnownDefectTests(BaseAPITest):
                 self.assertEqual(res.status_code, 400)
                 self.assertIn("confirmed_datetime", res.data)
 
-    @expectedFailure
     def test_d09_link_customer_with_text_id_is_a_validation_error(self):
         enquiry = Enquiry.objects.create(customer=self.customer, message="hello")
         self.login()

@@ -103,7 +103,10 @@ class EnquiryViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.Up
             if enquiry.suggested_customer_id is None:
                 raise ValidationError({"customer": "Select a customer."})
             customer_id = enquiry.suggested_customer_id
-        customer = Customer.objects.filter(pk=customer_id).first()
+        try:
+            customer = Customer.objects.filter(pk=customer_id).first()
+        except (TypeError, ValueError):  # not a number
+            customer = None
         if customer is None:
             raise ValidationError({"customer": "Customer not found."})
         with transaction.atomic():
