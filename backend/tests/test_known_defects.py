@@ -88,13 +88,15 @@ class KnownDefectTests(BaseAPITest):
                 self.assertEqual(res.status_code, 400)
                 self.assertIn("min_price", res.data)
 
-    @expectedFailure
     def test_d08_impossible_date_is_a_validation_error(self):
         drive = self.make_drive()
         self.login()
-        res = self.client.post(f"/api/test-drives/{drive.id}/confirm/", {"confirmed_datetime": "2027-13-45T10:00"},
-                               format="json")
-        self.assertEqual(res.status_code, 400)
+        for value in ("2027-13-45T10:00", "garbage", 5):
+            with self.subTest(value=value):
+                res = self.client.post(f"/api/test-drives/{drive.id}/confirm/", {"confirmed_datetime": value},
+                                       format="json")
+                self.assertEqual(res.status_code, 400)
+                self.assertIn("confirmed_datetime", res.data)
 
     @expectedFailure
     def test_d09_link_customer_with_text_id_is_a_validation_error(self):

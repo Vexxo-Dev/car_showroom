@@ -1,10 +1,9 @@
 from django.db import transaction
 from django.db.models import Count, Q
-from django.utils import timezone
-from django.utils.dateparse import parse_datetime
 from rest_framework import generics, mixins, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
+from rest_framework.fields import DateTimeField
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
@@ -147,11 +146,10 @@ class TestDriveViewSet(EnquiryViewSet):
         raw = request.data.get("confirmed_datetime")
         when = None
         if raw:
-            when = parse_datetime(raw)
-            if when is None:
+            try:
+                when = DateTimeField().run_validation(raw)  # no offset = showroom local time
+            except ValidationError:
                 raise ValidationError({"confirmed_datetime": "Invalid date/time."})
-            if timezone.is_naive(when):
-                when = timezone.make_aware(when)  # showroom local time
         return self._transition(request, "confirm", when)
 
     @action(detail=True, methods=["post"])
