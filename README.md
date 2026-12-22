@@ -10,7 +10,7 @@ cars, search/filter, view details and send enquiries or test-drive requests.
 | Backend   | Python, Django 5.2 + Django REST Framework (`backend/`)         |
 | Database  | SQLite (development)                                           |
 | Auth      | Django sessions (HttpOnly cookie) + CSRF, PBKDF2 password hashing |
-| Tests     | 43 Django API tests, 21 Vitest component tests, 8 Playwright end-to-end tests |
+| Tests     | 122 Django tests, 52 Vitest component tests, 37 Playwright end-to-end tests |
 
 The project plan (scope, requirements, work breakdown, schedule, risks and testing) is in
 [`PLAN.md`](PLAN.md).
@@ -66,11 +66,11 @@ Django then serves the built React app at http://127.0.0.1:8000 as well as the A
 ### Run the tests
 
 ```bash
-cd backend && python manage.py test        # API / business rules (43 tests)
+cd backend && python manage.py test        # unit, API, integration, security, performance (122 tests)
 ```
 
 ```bash
-cd frontend && npm test                    # React components and helpers (21 tests)
+cd frontend && npm test                    # React components and helpers (52 tests)
 ```
 
 ```bash
@@ -147,7 +147,7 @@ backend/
   inventory/     Vehicle, VehicleImage, public catalogue + staff inventory API, seed_demo command
   crm/           Customer, Enquiry, TestDriveRequest + public forms API
   sales/         Sale, reports, dashboard, CSV export
-  tests/         automated API tests (TC-01 … TC-13)
+  tests/         automated smoke, unit, API, integration, security and performance tests
   config/views.py  public showroom config (time zone, opening hours)
 frontend/
   src/api/       fetch client (session cookie + CSRF, error normalisation)
@@ -156,8 +156,8 @@ frontend/
   src/pages/public/  Home, Catalogue, VehicleDetail, Contact
   src/pages/staff/   Dashboard, Vehicles, Enquiries, Test drives, Customers, Sales, Reports, Staff & roles, Profile
   src/**/*.test.*    Vitest + Testing Library component tests
-  e2e/               Playwright end-to-end tests (demo scenario + phone layout)
-docs/            diagrams from the design package, screenshots, test summary
+  e2e/               Playwright end-to-end tests (demo scenario, staff tasks, accessibility, phone layout)
+docs/            diagrams from the design package, screenshots, testing guide, test summary
 ```
 
 ## API overview

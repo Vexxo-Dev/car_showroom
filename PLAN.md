@@ -225,9 +225,9 @@ Tests are written alongside the features and run on every change.
 
 | Suite | Tool | What it covers | Command |
 |-------|------|----------------|---------|
-| Backend API | Django `APITestCase` | Business rules, validation, permissions, reports (43 tests) | `cd backend && python manage.py test` |
-| Frontend components | Vitest + Testing Library | Forms, auth guard, catalogue filters, API client (21 tests) | `cd frontend && npm test` |
-| End-to-end | Playwright | Full demo scenario + phone layout (8 tests) | `cd frontend && npm run test:e2e` |
+| Backend | Django `TestCase` / `APITestCase` | Smoke, unit, API, integration, security and performance (122 tests) | `cd backend && python manage.py test` |
+| Frontend components | Vitest + Testing Library | Forms, auth guard, catalogue filters, staff pages, API client (52 tests) | `cd frontend && npm test` |
+| End-to-end | Playwright | Full demo scenario, staff tasks, accessibility, phone layout (37 tests) | `cd frontend && npm run test:e2e` |
 
 | Test ID | Area | Expected result |
 |---------|------|-----------------|
@@ -244,8 +244,15 @@ Tests are written alongside the features and run on every change.
 | TC-11 | Reports | Dashboard counts and sales totals match the data |
 | TC-12 | Responsive layout | Key pages are usable at desktop and phone widths |
 | TC-13 | Regression | All suites still pass after each fix |
+| TC-14 | Accessibility | No WCAG 2.1 A/AA violations that axe can detect; keyboard use works |
+| TC-15 | Smoke | The system starts and the demo data loads |
+| TC-16 | Integration | Data moves correctly between modules |
+| TC-17 | Security | Permissions, rate limits and input checks cannot be bypassed |
+| TC-18 | Performance | Database queries do not grow with the amount of data |
+| TC-19 | Customers and roles | Customer and role management follow their rules |
 
-The mapping from each test case to the automated tests is in [`docs/TEST_SUMMARY.md`](docs/TEST_SUMMARY.md).
+The mapping from each test case to the automated tests is in [`docs/TEST_SUMMARY.md`](docs/TEST_SUMMARY.md);
+the strategy, defect log and acceptance test are in [`docs/TESTING.md`](docs/TESTING.md).
 
 **Definition of done:** feature reviewed by another member · no known critical defects in the demo
 flows · all suites pass · project runs from the README steps · no secrets or real customer data in the
@@ -286,6 +293,6 @@ Demo logins after `python manage.py seed_demo`: `admin / Admin@12345` (Administr
 | D3 | Design package | `docs/diagrams/` |
 | D4 | Source code repository | This repository (`backend/`, `frontend/`) |
 | D5 | Working web application | Run with the README steps |
-| D6 | Testing package | `docs/TEST_SUMMARY.md`, test suites in the repo |
+| D6 | Testing package | `docs/TESTING.md`, `docs/TEST_SUMMARY.md`, test suites in the repo |
 | D7 | Final report and user guide | `README.md` + final report |
 | D8 | Presentation / live demo | Section 11 scenario |
