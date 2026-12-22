@@ -1,14 +1,12 @@
-# File path: backend/tests/test_known_defects.py
-"""Open defects found by testing (see the defect log in docs/TESTING.md, section 9).
+# File path: backend/tests/test_regression.py
+"""Regression tests: one test per fixed defect (see the defect log in docs/TESTING.md, section 9).
 
-Each test states the CORRECT behaviour and is marked ``expectedFailure`` because the application does
-not do it yet. After a defect is fixed its test reports "unexpected success": remove the decorator and
-the test becomes a normal regression test. D-06 (performance) is in test_performance.py.
+D-06 is in test_performance.py, D-12 in frontend/e2e/accessibility.spec.js and D-13 in
+frontend/e2e/responsive-staff.spec.js.
 """
 import logging
 from datetime import timedelta
 from decimal import Decimal
-from unittest import expectedFailure
 
 from django.utils import timezone
 
@@ -19,10 +17,10 @@ from sales.models import Sale
 from .test_api import BaseAPITest, future_slot, make_vehicle
 
 
-class KnownDefectTests(BaseAPITest):
+class RegressionTests(BaseAPITest):
     def setUp(self):
         super().setUp()
-        logging.disable(logging.CRITICAL)  # these requests log a traceback on purpose
+        logging.disable(logging.CRITICAL)
         self.addCleanup(logging.disable, logging.NOTSET)
         self.vehicle = make_vehicle()
         self.customer = Customer.objects.create(full_name="A B", phone="+201000000")
