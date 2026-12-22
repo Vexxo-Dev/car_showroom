@@ -81,9 +81,12 @@ class KnownDefectTests(BaseAPITest):
         own = self.client.patch("/api/auth/me/", {"email": self.staff.email}, format="json")
         self.assertEqual(own.status_code, 200)  # keeping your own address is fine
 
-    @expectedFailure
     def test_d07_nan_price_filter_is_a_validation_error(self):
-        self.assertEqual(self.client.get("/api/public/vehicles/?min_price=NaN").status_code, 400)
+        for value in ("NaN", "sNaN", "Infinity", "-Infinity"):
+            with self.subTest(value=value):
+                res = self.client.get(f"/api/public/vehicles/?min_price={value}")
+                self.assertEqual(res.status_code, 400)
+                self.assertIn("min_price", res.data)
 
     @expectedFailure
     def test_d08_impossible_date_is_a_validation_error(self):

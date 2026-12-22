@@ -39,6 +39,8 @@ def _decimal(params, key):
         value = Decimal(raw)
     except (InvalidOperation, ValueError):
         raise ValidationError({key: "Must be a number."})
+    if not value.is_finite():  # Decimal also accepts "NaN" and "Infinity"
+        raise ValidationError({key: "Must be a number."})
     if value < 0:
         raise ValidationError({key: "Must not be negative."})
     return value
