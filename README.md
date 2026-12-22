@@ -4,6 +4,16 @@ A web-based system for a car showroom: an **internal management app** for staff 
 test drives, customers, sales, reports, staff & roles) and a **public website** where visitors browse
 cars, search/filter, view details and send enquiries or test-drive requests.
 
+## Maintainers
+
+- Yassin Ahmed Amin Abbas Gaffer
+- Bishoy Samuel Awad
+- Abdallah Amer Ezzat
+- Mariam Salah Abdel-Aziz
+- Abdelrahman Tamer Abobakr Ali
+- Mohamed Ahmed Abdelghaffar
+
+
 | Layer     | Technology                                                     |
 |-----------|----------------------------------------------------------------|
 | Frontend  | React 19 + React Router 7, built with Vite (`frontend/`)        |
