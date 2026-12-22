@@ -23,6 +23,8 @@ class RoleSerializer(serializers.ModelSerializer):
         fields = ["id", "name", "permissions", "user_count"]
 
     def validate_permissions(self, value):
+        if not isinstance(value, list) or not all(isinstance(code, str) for code in value):
+            raise serializers.ValidationError("Permissions must be a list of permission codes.")
         unknown = [c for c in value if c not in Permissions.CODES]
         if unknown:
             raise serializers.ValidationError(f"Unknown permission(s): {', '.join(unknown)}")

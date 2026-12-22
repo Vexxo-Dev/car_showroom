@@ -109,8 +109,10 @@ class KnownDefectTests(BaseAPITest):
             with self.subTest(body=body):
                 self.assertEqual(self.client.post("/api/auth/login/", body, format="json").status_code, 400)
 
-    @expectedFailure
     def test_d11_role_permissions_must_be_a_list(self):
         self.login("admin")
-        res = self.client.post("/api/roles/", {"name": "Broken", "permissions": 5}, format="json")
-        self.assertEqual(res.status_code, 400)
+        for value in (5, "abc", [1], [["sales.record"]]):
+            with self.subTest(value=value):
+                res = self.client.post("/api/roles/", {"name": "Broken", "permissions": value}, format="json")
+                self.assertEqual(res.status_code, 400)
+                self.assertIn("permissions", res.data)
