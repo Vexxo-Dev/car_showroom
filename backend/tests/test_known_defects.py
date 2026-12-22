@@ -73,11 +73,13 @@ class KnownDefectTests(BaseAPITest):
         self.assertEqual(res.status_code, 400)
         self.assertIn("closed on Friday", str(res.data["preferred_datetime"]))
 
-    @expectedFailure
     def test_d05_profile_email_must_be_unique(self):
         self.login()
-        res = self.client.patch("/api/auth/me/", {"email": self.admin.email}, format="json")
+        res = self.client.patch("/api/auth/me/", {"email": self.admin.email.upper()}, format="json")
         self.assertEqual(res.status_code, 400)
+        self.assertIn("email", res.data)
+        own = self.client.patch("/api/auth/me/", {"email": self.staff.email}, format="json")
+        self.assertEqual(own.status_code, 200)  # keeping your own address is fine
 
     @expectedFailure
     def test_d07_nan_price_filter_is_a_validation_error(self):
