@@ -225,8 +225,8 @@ Tests are written alongside the features and run on every change.
 
 | Suite | Tool | What it covers | Command |
 |-------|------|----------------|---------|
-| Backend | Django `TestCase` / `APITestCase` | Smoke, unit, API, integration, security and performance (122 tests) | `cd backend && python manage.py test` |
-| Frontend components | Vitest + Testing Library | Forms, auth guard, catalogue filters, staff pages, API client (52 tests) | `cd frontend && npm test` |
+| Backend | Django `TestCase` / `APITestCase` | Smoke, unit, API, integration, security and performance (123 tests) | `cd backend && python manage.py test` |
+| Frontend components | Vitest + Testing Library | Forms, auth guard, catalogue filters, staff pages, API client (56 tests) | `cd frontend && npm test` |
 | End-to-end | Playwright | Full demo scenario, staff tasks, accessibility, phone layout (37 tests) | `cd frontend && npm run test:e2e` |
 
 | Test ID | Area | Expected result |

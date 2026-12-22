@@ -142,7 +142,7 @@ All suites are run again after every change. When a defect is fixed, its test be
 | `test_integration.py` | IT-01 – IT-07 | 7 | Workflows across modules |
 | `test_security.py` | ST-01 – ST-15 | 15 | Attacks and access control |
 | `test_performance.py` | PT-01 – PT-03, D-06 | 4 | Database query counts and page size |
-| `test_known_defects.py` | D-01 – D-05, D-07 – D-11 | 10 | Open defects (Section 9) |
+| `test_regression.py` | D-01 – D-05, D-07 – D-11 | 11 | Fixed defects (Section 9) |
 
 `test_api.py` groups its tests into:
 - `AuthenticationTests`
@@ -298,14 +298,14 @@ The E2E setup uses Unix shell commands (`rm`, inline environment variables), so 
 
 Run on 22 December 2026 on Linux with Python 3.13, Django 5.2, Node.js 22, and Chromium.
 
-| Test Suite | Command | Total | Passed | Expected failures | Unexpected failures |
-|---|---|---:|---:|---:|---:|
-| Backend (Django) | `cd backend && python manage.py test` | 122 | 111 | 11 | 0 |
-| Frontend (Vitest + Testing Library) | `cd frontend && npm test` | 52 | 52 | 0 | 0 |
-| End-to-end (Playwright) | `cd frontend && npm run test:e2e` | 37 | 33 | 4 | 0 |
-| **Total** | | **211** | **196** | **15** | **0** |
+| Test Suite | Command | Total | Passed | Failed |
+|---|---|---:|---:|---:|
+| Backend (Django) | `cd backend && python manage.py test` | 123 | 123 | 0 |
+| Frontend (Vitest + Testing Library) | `cd frontend && npm test` | 56 | 56 | 0 |
+| End-to-end (Playwright) | `cd frontend && npm run test:e2e` | 37 | 37 | 0 |
+| **Total** | | **216** | **216** | **0** |
 
-An **expected failure** is a test for an open defect from Section 9: it describes the correct behavior, which the application does not have yet. Django reports these as `expected failures=11`. Playwright counts them inside `37 passed` and marks them with ✘ in the list.
+These results were recorded after the 13 defects in Section 9 were fixed.
 
 Backend coverage (lines and branches, without migrations) rose from **75%** with `test_api.py` alone to **94%** with all backend tests.
 
@@ -335,31 +335,31 @@ Result per test case: [`TEST_SUMMARY.md`](TEST_SUMMARY.md).
 
 ## 9. Defect Log
 
-Defects found while the tests were being extended. All are **open**: the tests were added without changing application code.
+Defects found while the tests were being extended. All 13 are **fixed**, and each one has a regression test.
 
 Severity: **High** = wrong data or a bypassed protection; **Medium** = wrong behavior with a workaround; **Low** = wrong error code or minor display problem.
 
-| ID | Severity | Defect | Expected | Location |
+| ID | Severity | Defect | Fix | Status |
 |---|---|---|---|---|
-| D-01 | High | Deleting a vehicle's main photo while it has other photos restores the database record after the file is deleted, leaving a broken main photo | The photo is removed and the next one becomes the main photo | `backend/inventory/views.py`, `manage_image` |
-| D-02 | High | The login rate limit is bypassed by sending a different `X-Forwarded-For` header each time; public forms use the same mechanism | Attempts are counted for the real client address | `REST_FRAMEWORK` in `backend/config/settings.py` (`NUM_PROXIES` is not set) |
-| D-03 | Medium | Recording a sale linked to a test drive closes the enquiry, but the booking stays Pending/Confirmed and can still appear on the dashboard | The booking is closed too | `backend/sales/models.py`, `Sale.record` |
-| D-04 | Medium | A test drive can be requested on Friday, while the website says the showroom is closed on Friday | Friday is rejected | `backend/crm/serializers.py` and `frontend/src/components/ContactForms.jsx` |
-| D-05 | Medium | A user can change their profile email to one that belongs to a colleague | Duplicate email is rejected, as in staff management | `backend/accounts/serializers.py`, `CurrentUserSerializer` |
-| D-06 | Medium | Enquiry and test-drive lists run one extra query per row | Query count does not depend on the number of rows | `backend/crm/views.py`, `get_queryset` (`testdriverequest` is not joined) |
-| D-07 | Low | `min_price=NaN` in the public catalogue returns error 500 | Error 400 with a message | `backend/inventory/views.py`, `_decimal` |
-| D-08 | Low | Confirming a test drive with an impossible date (month 13) returns error 500 | Error 400 with a message | `backend/crm/views.py`, `confirm` |
-| D-09 | Low | Linking an enquiry to a customer ID that is not a number returns error 500 | Error 400 with a message | `backend/crm/views.py`, `link_customer` |
-| D-10 | Low | Login with a username that is not text returns error 500 | Error 400 with a message | `backend/accounts/views.py`, `LoginView` |
-| D-11 | Low | Saving a role whose permissions are not a list returns error 500 | Error 400 with a message | `backend/accounts/serializers.py`, `validate_permissions` |
-| D-12 | Medium | Accessibility: gallery photo buttons use `aria-pressed` with a `listitem` role, and links inside text are marked by color only | No axe violations | `VehicleDetail.jsx`, `Sales.jsx`, `styles.css` |
-| D-13 | Medium | On phones, the staff Vehicles and Staff & roles pages scroll sideways into empty space (about 560 and 455 pixels) | Only the table scrolls | `.table-wrap` / `.sr-only` in `frontend/src/styles.css` |
+| D-01 | High | Deleting a vehicle's main photo while it has other photos restores the database record after the file is deleted, leaving a broken main photo | The next main photo is read from the database again after the deletion | Fixed |
+| D-02 | High | The login rate limit is bypassed by sending a different `X-Forwarded-For` header each time; public forms use the same mechanism | `X-Forwarded-For` is ignored unless `DJANGO_NUM_PROXIES` says how many trusted proxies there are | Fixed |
+| D-03 | Medium | Recording a sale linked to a test drive closes the enquiry, but the booking stays Pending/Confirmed and can still appear on the dashboard | The sale completes a test drive that already took place and cancels one that is still open | Fixed |
+| D-04 | Medium | A test drive can be requested on Friday, while the website says the showroom is closed on Friday | Closing days are a setting (`SHOWROOM_CLOSED_DAYS`), checked by the server and by the form | Fixed |
+| D-05 | Medium | A user can change their profile email to one that belongs to a colleague | The profile uses the same unique email check as staff management | Fixed |
+| D-06 | Medium | Enquiry and test-drive lists run one extra query per row | `testdriverequest` is loaded in the same query | Fixed |
+| D-07 | Low | `min_price=NaN` in the public catalogue returns error 500 | NaN and infinite numbers are rejected with error 400 | Fixed |
+| D-08 | Low | Confirming a test drive with an impossible date (month 13) returns error 500 | The date is validated before use; error 400 with a message | Fixed |
+| D-09 | Low | Linking an enquiry to a customer ID that is not a number returns error 500 | Error 400 with "Customer not found." | Fixed |
+| D-10 | Low | Login with a username that is not text returns error 500 | Username and password must be text; otherwise error 400 | Fixed |
+| D-11 | Low | Saving a role whose permissions are not a list returns error 500 | The value must be a list of text codes; otherwise error 400 | Fixed |
+| D-12 | Medium | Accessibility: gallery photo buttons use `aria-pressed` with a `listitem` role, and links inside text are marked by color only | The photo buttons are in a labelled group; links inside text are underlined | Fixed |
+| D-13 | Medium | On phones, the staff Vehicles and Staff & roles pages scroll sideways into empty space (about 560 and 455 pixels) | Hidden table labels are kept inside the scrolling table | Fixed |
 
-Tests: D-06 is in `test_performance.py`, D-12 in `accessibility.spec.js`, D-13 in `responsive-staff.spec.js`, and the others in `test_known_defects.py`.
+Tests: D-06 is in `test_performance.py`, D-12 in `accessibility.spec.js`, D-13 in `responsive-staff.spec.js`, and the others in `test_regression.py`.
 
-**After fixing a defect:** its test reports an unexpected success and the suite fails on purpose. Remove `@expectedFailure` (backend) or the page from `KNOWN_DEFECTS` (Playwright), run the suites again, and mark the defect as fixed here.
+**For a new defect:** add a row here, write a test that fails because of it, fix the code, run all suites again, and mark the defect as fixed.
 
-**To confirm with the showroom:** staff can confirm a test drive outside opening hours (for example at 03:00). This may be a deliberate override, so it is not recorded as a defect.
+**To confirm with the showroom:** staff can confirm a test drive outside opening hours (for example at 03:00) or on a closing day. This may be a deliberate override, so it is not recorded as a defect.
 
 ## 10. User Acceptance Testing (UAT)
 
@@ -392,7 +392,7 @@ Performed by people who represent the users, not by the developers, on a fresh c
 - Backend coverage is at least 90%.
 - The manual checklist is complete and UAT is accepted.
 
-**Current status:** not all criteria are met. D-01 and D-02 are open, and the manual checklist and UAT have not been recorded.
+**Current status:** all suites pass and no defect is open. The manual checklist and UAT have not been recorded yet, so the last criterion is still pending.
 
 ## 12. Expected Results
 
@@ -405,10 +405,10 @@ A successful test run should demonstrate that:
 - Recording a sale updates vehicle availability.
 - Reports reflect stored sales data.
 - Tested pages remain usable on mobile-sized screens.
-- The only failing tests are the expected failures listed in the defect log.
+- All automated suites finish without failures.
 
 ## 13. Conclusion
 
-The project uses backend, frontend, and browser-based automated tests to cover its main functionality, important business rules, security, performance, and accessibility. The extended tests found 13 defects, which are documented in Section 9 and should be handled in order of severity. The manual checklist and UAT supplement automated testing by helping the team review the application as an actual user. Running the test suites after code changes helps identify regressions and increases confidence in the system's behavior.
+The project uses backend, frontend, and browser-based automated tests to cover its main functionality, important business rules, security, performance, and accessibility. The extended tests found 13 defects, which were fixed and are documented in Section 9. The manual checklist and UAT supplement automated testing by helping the team review the application as an actual user. Running the test suites after code changes helps identify regressions and increases confidence in the system's behavior.
 
 **Related project document:** [`TEST_SUMMARY.md`](TEST_SUMMARY.md)
