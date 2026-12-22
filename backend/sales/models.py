@@ -4,7 +4,7 @@ from django.core.validators import MinValueValidator
 from django.db import models, transaction
 from django.utils import timezone
 
-from crm.models import EnquiryStatus
+from crm.models import EnquiryStatus, TestDriveRequest
 from inventory.models import Vehicle, VehicleStatus
 
 SELLABLE_STATUSES = (VehicleStatus.AVAILABLE, VehicleStatus.RESERVED)
@@ -46,4 +46,8 @@ class Sale(models.Model):
             if enquiry is not None and enquiry.status != EnquiryStatus.CLOSED:
                 enquiry.update_status(EnquiryStatus.CLOSED)
                 enquiry.save()
+            if enquiry is not None:
+                drive = TestDriveRequest.objects.filter(pk=enquiry.pk).first()
+                if drive is not None:
+                    drive.close_after_sale()
         return sale

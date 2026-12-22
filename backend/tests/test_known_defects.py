@@ -7,10 +7,14 @@ the test becomes a normal regression test. D-06 (performance) is in test_perform
 """
 import logging
 from datetime import timedelta
+from decimal import Decimal
 from unittest import expectedFailure
 
-from crm.models import Customer, Enquiry, TestDriveRequest, TestDriveStatus
+from django.utils import timezone
+
+from crm.models import Customer, Enquiry, EnquiryStatus, TestDriveRequest, TestDriveStatus
 from inventory.models import VehicleImage
+from sales.models import Sale
 
 from .test_api import BaseAPITest, future_slot, make_vehicle
 
@@ -41,7 +45,6 @@ class KnownDefectTests(BaseAPITest):
                                   HTTP_X_FORWARDED_FOR=f"10.0.0.{i}").status_code for i in range(11)]
         self.assertEqual(codes[-1], 429)
 
-    @expectedFailure
     def test_d03_sale_closes_the_linked_test_drive(self):
         drive = self.make_drive()
         self.login()
@@ -49,7 +52,17 @@ class KnownDefectTests(BaseAPITest):
                                                "enquiry": drive.id, "final_price": "10"}, format="json")
         self.assertEqual(res.status_code, 201)
         drive.refresh_from_db()
-        self.assertNotIn(drive.request_status, (TestDriveStatus.PENDING, TestDriveStatus.CONFIRMED))
+        self.assertEqual((drive.request_status, drive.status), (TestDriveStatus.CANCELLED, EnquiryStatus.CLOSED))
+
+    def test_d03_drive_that_took_place_is_completed_by_the_sale(self):
+        drive = self.make_drive()
+        drive.confirm()
+        drive.confirmed_datetime = timezone.now() - timedelta(hours=1)
+        drive.save()
+        Sale.record(vehicle=self.vehicle, customer=self.customer, staff=self.staff, final_price=Decimal("10"),
+                    enquiry=Enquiry.objects.get(pk=drive.pk))
+        drive.refresh_from_db()
+        self.assertEqual(drive.request_status, TestDriveStatus.COMPLETED)
 
     @expectedFailure
     def test_d04_test_drive_rejected_on_friday(self):

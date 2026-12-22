@@ -189,3 +189,13 @@ class TestDriveRequest(Enquiry):
         self._require(TestDriveStatus.PENDING, TestDriveStatus.CONFIRMED)
         self.request_status = TestDriveStatus.CANCELLED
         self.update_status(EnquiryStatus.CLOSED)
+
+    def close_after_sale(self):
+        """The vehicle was sold: complete a drive that already took place, cancel one that is still open."""
+        if self.request_status not in (TestDriveStatus.PENDING, TestDriveStatus.CONFIRMED):
+            return
+        if self.request_status == TestDriveStatus.CONFIRMED and self.confirmed_datetime <= timezone.now():
+            self.complete()
+        else:
+            self.cancel()
+        self.save()
