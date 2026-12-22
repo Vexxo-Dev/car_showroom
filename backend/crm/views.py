@@ -84,7 +84,8 @@ class EnquiryViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.Up
     permission_classes = [require(Permissions.MANAGE_ENQUIRIES)]
 
     def get_queryset(self):
-        qs = Enquiry.objects.general().select_related("customer", "vehicle", "assigned_to", "suggested_customer")
+        qs = Enquiry.objects.general().select_related("customer", "vehicle", "assigned_to", "suggested_customer",
+                                                      "testdriverequest")
         return _filter_enquiries(qs, _Params(self.request)) if self.action == "list" else qs
 
     @action(detail=True, methods=["post"], url_path="link-customer")

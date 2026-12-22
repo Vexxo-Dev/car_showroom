@@ -130,7 +130,7 @@ class Enquiry(models.Model):
 
     @property
     def is_test_drive(self):
-        return hasattr(self, "testdriverequest")
+        return isinstance(self, TestDriveRequest) or hasattr(self, "testdriverequest")
 
     def update_status(self, new_status):
         self.status = new_status
