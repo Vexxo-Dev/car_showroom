@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { callsTo, json, mockApi } from '../test/mockApi'
 import { EnquiryForm, TestDriveForm } from './ContactForms'
 
@@ -51,6 +51,7 @@ describe('TestDriveForm', () => {
   }
   const nextWeek = () => {
     const d = new Date(Date.now() + 7 * 864e5)
+    if (d.getUTCDay() === 5) d.setUTCDate(d.getUTCDate() + 1) // closed on Friday
     return d.toISOString().slice(0, 10)
   }
 
@@ -66,6 +67,24 @@ describe('TestDriveForm', () => {
     await fill(`${nextWeek()}T22:00`)
     expect(screen.getByText(/during showroom hours/i)).toBeInTheDocument()
     expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('rejects the weekly closing day without calling the API', async () => {
+    const fetchMock = mockApi({})
+    render(<TestDriveForm vehicleId={3} />)
+    const friday = new Date(Date.now() + 7 * 864e5)
+    while (friday.getUTCDay() !== 5) friday.setUTCDate(friday.getUTCDate() + 1)
+    await fill(`${friday.toISOString().slice(0, 10)}T11:00`)
+    expect(screen.getByText(/closed on Friday/)).toBeInTheDocument()
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it.each(['2026-12-23', '2026-12-24', '2026-12-25'])('suggests an open day by default (today is %s)', (today) => {
+    vi.useFakeTimers({ now: new Date(`${today}T10:00:00Z`) })
+    mockApi({})
+    render(<TestDriveForm vehicleId={3} />)
+    const expected = today === '2026-12-23' ? '2026-12-24T11:00' : '2026-12-26T11:00'
+    expect(screen.getByLabelText(/preferred date & time/i)).toHaveValue(expected)
   })
 
   it('sends the time exactly as entered (showroom local time, no UTC conversion)', async () => {

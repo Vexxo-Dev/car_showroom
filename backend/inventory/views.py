@@ -39,6 +39,8 @@ def _decimal(params, key):
         value = Decimal(raw)
     except (InvalidOperation, ValueError):
         raise ValidationError({key: "Must be a number."})
+    if not value.is_finite():  # Decimal also accepts "NaN" and "Infinity"
+        raise ValidationError({key: "Must be a number."})
     if value < 0:
         raise ValidationError({key: "Must not be negative."})
     return value
@@ -215,7 +217,8 @@ class VehicleViewSet(mixins.CreateModelMixin, mixins.RetrieveModelMixin, mixins.
             was_primary = image.is_primary
             image.delete()
             if was_primary:
-                nxt = vehicle.images.first()
+                # Query again: vehicle.images is prefetched and still contains the deleted photo.
+                nxt = VehicleImage.objects.filter(vehicle=vehicle).first()
                 if nxt:
                     nxt.is_primary = True
                     nxt.save()

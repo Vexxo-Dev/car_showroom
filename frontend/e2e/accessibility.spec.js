@@ -9,16 +9,8 @@ const scan = async (page) => {
   return violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`)
 }
 
-// Open defects (docs/TESTING.md, section 9). A test marked with test.fail() passes while the defect exists and
-// fails once it is fixed: remove the entry then.
-const KNOWN_DEFECTS = {
-  '/cars/20': 'D-12: photo buttons use an ARIA attribute their role does not allow; links rely on colour only',
-  '/staff/sales?new=1': 'D-12: the "Create the customer" link relies on colour only',
-}
-
 for (const path of ['/', '/cars', '/cars/20', '/contact', '/staff/login']) {
   test(`no accessibility violations on ${path}`, async ({ page }) => {
-    test.fail(path in KNOWN_DEFECTS, KNOWN_DEFECTS[path])
     await page.goto(path)
     expect(await scan(page)).toEqual([])
   })
@@ -36,7 +28,6 @@ test.describe('staff pages', () => {
   for (const path of ['/staff', '/staff/vehicles', '/staff/vehicles/new', '/staff/enquiries', '/staff/test-drives',
     '/staff/customers', '/staff/sales', '/staff/sales?new=1', '/staff/reports', '/staff/users', '/staff/profile']) {
     test(`no accessibility violations on ${path}`, async ({ page }) => {
-      test.fail(path in KNOWN_DEFECTS, KNOWN_DEFECTS[path])
       await page.goto(path)
       expect(await scan(page)).toEqual([])
     })

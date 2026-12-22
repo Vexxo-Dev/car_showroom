@@ -41,9 +41,9 @@ export default function VehicleDetail() {
           <div className="gallery">
             <div className="gallery-main"><CarImage image={current} alt={car.title} /></div>
             {images.length > 1 && (
-              <div className="thumbs" role="list">
+              <div className="thumbs" role="group" aria-label="Photos">
                 {images.map((img, i) => (
-                  <button type="button" key={img.id} role="listitem" className={`thumb ${i === active ? 'active' : ''}`}
+                  <button type="button" key={img.id} className={`thumb ${i === active ? 'active' : ''}`}
                     onClick={() => setActive(i)} aria-label={`Show photo ${i + 1}`} aria-pressed={i === active}>
                     <img src={img.url} alt="" />
                   </button>

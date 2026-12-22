@@ -5,6 +5,16 @@ from rest_framework import serializers
 from .models import Permissions, Role, User
 
 
+def clean_unique_email(value, instance=None):
+    """Return ``value`` in lower case; reject it when another account already uses it."""
+    qs = User.objects.filter(email__iexact=value)
+    if instance:
+        qs = qs.exclude(pk=instance.pk)
+    if value and qs.exists():
+        raise serializers.ValidationError("A staff account with this email already exists.")
+    return value.lower()
+
+
 class RoleSerializer(serializers.ModelSerializer):
     user_count = serializers.IntegerField(source="users.count", read_only=True)
 
@@ -13,6 +23,8 @@ class RoleSerializer(serializers.ModelSerializer):
         fields = ["id", "name", "permissions", "user_count"]
 
     def validate_permissions(self, value):
+        if not isinstance(value, list) or not all(isinstance(code, str) for code in value):
+            raise serializers.ValidationError("Permissions must be a list of permission codes.")
         unknown = [c for c in value if c not in Permissions.CODES]
         if unknown:
             raise serializers.ValidationError(f"Unknown permission(s): {', '.join(unknown)}")
@@ -37,6 +49,9 @@ class CurrentUserSerializer(serializers.ModelSerializer):
             "id", "username", "first_name", "last_name", "full_name", "email", "phone",
             "job_title", "role", "is_administrator", "permissions", "last_login",
         ]
+
+    def validate_email(self, value):
+        return clean_unique_email(value, self.instance)
 
     def get_permissions(self, obj):
         return obj.permission_codes()
@@ -63,12 +78,7 @@ class StaffSerializer(serializers.ModelSerializer):
         }
 
     def validate_email(self, value):
-        qs = User.objects.filter(email__iexact=value)
-        if self.instance:
-            qs = qs.exclude(pk=self.instance.pk)
-        if qs.exists():
-            raise serializers.ValidationError("A staff account with this email already exists.")
-        return value.lower()
+        return clean_unique_email(value, self.instance)
 
     def validate(self, attrs):
         if self.instance is None and not attrs.get("password"):

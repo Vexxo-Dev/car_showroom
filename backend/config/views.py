@@ -16,5 +16,6 @@ class PublicConfigView(APIView):
             "time_zone": settings.TIME_ZONE,
             "opening_hour": settings.SHOWROOM_OPENING_HOUR,
             "closing_hour": settings.SHOWROOM_CLOSING_HOUR,
+            "closed_days": settings.SHOWROOM_CLOSED_DAYS,
             "now": timezone.localtime().isoformat(),
         })

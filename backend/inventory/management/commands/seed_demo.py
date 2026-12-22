@@ -9,6 +9,7 @@ import random
 from datetime import timedelta
 from decimal import Decimal
 
+from django.conf import settings
 from django.core.files.base import ContentFile
 from django.core.management.base import BaseCommand
 from django.db import transaction
@@ -205,6 +206,8 @@ class Command(BaseCommand):
 
         def _slot(days, hour):
             local = timezone.localtime(now + timedelta(days=days))
+            while settings.WEEKDAYS[local.weekday()] in settings.SHOWROOM_CLOSED_DAYS:
+                local += timedelta(days=1)
             return local.replace(hour=hour, minute=0, second=0, microsecond=0)
 
         td_specs = [(15, 2, 11, TestDriveStatus.PENDING), (16, 3, 14, TestDriveStatus.PENDING),

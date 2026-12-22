@@ -4,7 +4,6 @@
 Query counts are used instead of seconds so the result is the same on every computer.
 """
 from decimal import Decimal
-from unittest import expectedFailure
 
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
@@ -45,9 +44,8 @@ class QueryCountTests(BaseAPITest):
             with self.subTest(url=url):
                 self.assertLessEqual(self.queries(url), before[url])
 
-    @expectedFailure
     def test_d06_enquiry_lists_do_not_run_a_query_per_row(self):
-        """Open defect D-06 (docs/TESTING.md, section 9): is_test_drive is looked up row by row."""
+        """Regression test for D-06: is_test_drive was looked up row by row."""
         urls = ["/api/enquiries/", "/api/test-drives/"]
         self.login()
         self.add_rows(2)

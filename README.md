@@ -10,7 +10,7 @@ cars, search/filter, view details and send enquiries or test-drive requests.
 | Backend   | Python, Django 5.2 + Django REST Framework (`backend/`)         |
 | Database  | SQLite (development)                                           |
 | Auth      | Django sessions (HttpOnly cookie) + CSRF, PBKDF2 password hashing |
-| Tests     | 122 Django tests, 52 Vitest component tests, 37 Playwright end-to-end tests |
+| Tests     | 123 Django tests, 56 Vitest component tests, 37 Playwright end-to-end tests |
 
 The project plan (scope, requirements, work breakdown, schedule, risks and testing) is in
 [`PLAN.md`](PLAN.md).
@@ -66,11 +66,11 @@ Django then serves the built React app at http://127.0.0.1:8000 as well as the A
 ### Run the tests
 
 ```bash
-cd backend && python manage.py test        # unit, API, integration, security, performance (122 tests)
+cd backend && python manage.py test        # unit, API, integration, security, performance (123 tests)
 ```
 
 ```bash
-cd frontend && npm test                    # React components and helpers (52 tests)
+cd frontend && npm test                    # React components and helpers (56 tests)
 ```
 
 ```bash
@@ -183,8 +183,10 @@ Environment variables (all optional in development):
 | `DJANGO_ALLOWED_HOSTS`       | `localhost,127.0.0.1,…`    | Comma-separated                           |
 | `DJANGO_TIME_ZONE`           | `Africa/Cairo`             | Showroom time zone for appointments       |
 | `SHOWROOM_OPENING_HOUR` / `SHOWROOM_CLOSING_HOUR` | `9` / `20` | Test-drive booking hours          |
+| `SHOWROOM_CLOSED_DAYS`       | `friday`                   | Comma-separated weekly closing days       |
 | `DJANGO_CSRF_TRUSTED_ORIGINS`| `http://localhost:5173,…`  | Origins allowed to send writes            |
 | `PUBLIC_SUBMIT_RATE`         | `20/hour`                  | Rate limit for public forms per IP        |
+| `DJANGO_NUM_PROXIES`         | `0`                        | Reverse proxies in front of Django. Set `1` behind nginx or similar, otherwise all visitors share one rate limit |
 
 ## Known limitations
 

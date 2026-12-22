@@ -127,6 +127,9 @@ REST_FRAMEWORK = {
         "public_submit": os.environ.get("PUBLIC_SUBMIT_RATE", "20/hour"),
         "login": os.environ.get("LOGIN_RATE", "10/minute"),
     },
+    # Number of trusted reverse proxies in front of Django. With 0 the X-Forwarded-For header is ignored,
+    # so a client cannot escape the rate limits above by forging it.
+    "NUM_PROXIES": int(os.environ.get("DJANGO_NUM_PROXIES", 0)),
     "EXCEPTION_HANDLER": "config.exceptions.api_exception_handler",
 }
 
@@ -142,6 +145,11 @@ CSRF_COOKIE_SAMESITE = "Lax"
 # Showroom opening hours (local time in TIME_ZONE) used for test-drive bookings.
 SHOWROOM_OPENING_HOUR = int(os.environ.get("SHOWROOM_OPENING_HOUR", 9))
 SHOWROOM_CLOSING_HOUR = int(os.environ.get("SHOWROOM_CLOSING_HOUR", 20))
+# Weekly closing days (comma-separated names); test drives cannot be requested on them.
+WEEKDAYS = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
+SHOWROOM_CLOSED_DAYS = [day.lower() for day in env_list("SHOWROOM_CLOSED_DAYS", "friday")]
+if not set(SHOWROOM_CLOSED_DAYS) <= set(WEEKDAYS):
+    raise RuntimeError("SHOWROOM_CLOSED_DAYS must contain English day names, for example: friday,saturday")
 
 # Security headers that are safe in every environment.
 SECURE_CONTENT_TYPE_NOSNIFF = True
