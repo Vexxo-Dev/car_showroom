@@ -183,6 +183,7 @@ Environment variables (all optional in development):
 | `DJANGO_ALLOWED_HOSTS`       | `localhost,127.0.0.1,…`    | Comma-separated                           |
 | `DJANGO_TIME_ZONE`           | `Africa/Cairo`             | Showroom time zone for appointments       |
 | `SHOWROOM_OPENING_HOUR` / `SHOWROOM_CLOSING_HOUR` | `9` / `20` | Test-drive booking hours          |
+| `SHOWROOM_CLOSED_DAYS`       | `friday`                   | Comma-separated weekly closing days       |
 | `DJANGO_CSRF_TRUSTED_ORIGINS`| `http://localhost:5173,…`  | Origins allowed to send writes            |
 | `PUBLIC_SUBMIT_RATE`         | `20/hour`                  | Rate limit for public forms per IP        |
 | `DJANGO_NUM_PROXIES`         | `0`                        | Reverse proxies in front of Django. Set `1` behind nginx or similar, otherwise all visitors share one rate limit |

@@ -28,7 +28,10 @@ def make_vehicle(**kw):
 
 
 def future_slot(days=2, hour=11):
+    """A showroom slot ``days`` from now, moved to Saturday when it falls on the closing day (Friday)."""
     local = timezone.localtime(timezone.now() + timedelta(days=days))
+    if local.weekday() == 4:
+        local += timedelta(days=1)
     return local.replace(hour=hour, minute=0, second=0, microsecond=0)
 
 
@@ -346,7 +349,7 @@ class EnquiryTests(BaseAPITest):
         self.assertEqual(res.status_code, 403)
 
     def test_naive_times_are_showroom_local_time(self):
-        day = (timezone.localtime() + timedelta(days=3)).date()
+        day = future_slot(days=3).date()
         res = self.client.post("/api/public/test-drives/", {
             "full_name": "Tom", "phone": "+20 100 000 0000", "contact_method": "PHONE", "vehicle": self.vehicle.id,
             "preferred_datetime": f"{day}T10:30"}, format="json")
@@ -363,6 +366,7 @@ class EnquiryTests(BaseAPITest):
         res = self.client.get("/api/public/config/")
         self.assertEqual(res.data["time_zone"], "Africa/Cairo")
         self.assertEqual((res.data["opening_hour"], res.data["closing_hour"]), (9, 20))
+        self.assertEqual(res.data["closed_days"], ["friday"])
 
     def test_honeypot_blocks_bots(self):
         res = self.client.post("/api/public/enquiries/", {"full_name": "Bot", "email": "b@b.com", "contact_method": "EMAIL",

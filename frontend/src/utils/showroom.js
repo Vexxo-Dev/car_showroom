@@ -2,14 +2,16 @@
 // All appointment times are shown and entered in the showroom's local time, whatever
 // time zone the visitor's or staff member's device uses.
 
-export const showroom = { timeZone: 'Africa/Cairo', openingHour: 9, closingHour: 20 }
+export const showroom = { timeZone: 'Africa/Cairo', openingHour: 9, closingHour: 20, closedDays: ['friday'] }
 
 export async function loadShowroomConfig() {
   try {
     const res = await fetch('/api/public/config/')
     if (!res.ok) return
     const c = await res.json()
-    Object.assign(showroom, { timeZone: c.time_zone, openingHour: c.opening_hour, closingHour: c.closing_hour })
+    Object.assign(showroom, {
+      timeZone: c.time_zone, openingHour: c.opening_hour, closingHour: c.closing_hour, closedDays: c.closed_days ?? showroom.closedDays,
+    })
   } catch { /* keep defaults */ }
 }
 
@@ -39,6 +41,14 @@ export function showroomNowInput(minutes = 0) {
 
 /** Hour (0-23) of a datetime-local string; the string itself is showroom time. */
 export const inputHour = (value) => Number(value.slice(11, 13))
+
+const DAY_NAMES = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']
+
+/** Name of the weekly closing day a datetime-local string falls on (e.g. "Friday"), or null when open. */
+export function closedDay(value) {
+  const day = DAY_NAMES[new Date(`${value.slice(0, 10)}T00:00:00Z`).getUTCDay()]
+  return showroom.closedDays.includes(day) ? day[0].toUpperCase() + day.slice(1) : null
+}
 
 /** Human label for the zone, e.g. "Cairo time". */
 export const zoneLabel = () => `${showroom.timeZone.split('/').pop().replace(/_/g, ' ')} time`

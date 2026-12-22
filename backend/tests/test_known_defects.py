@@ -64,7 +64,6 @@ class KnownDefectTests(BaseAPITest):
         drive.refresh_from_db()
         self.assertEqual(drive.request_status, TestDriveStatus.COMPLETED)
 
-    @expectedFailure
     def test_d04_test_drive_rejected_on_friday(self):
         slot = future_slot()
         slot += timedelta(days=(4 - slot.weekday()) % 7)
@@ -72,6 +71,7 @@ class KnownDefectTests(BaseAPITest):
             "full_name": "Tom", "phone": "+20 100 000 0000", "contact_method": "PHONE", "vehicle": self.vehicle.id,
             "preferred_datetime": slot.isoformat()}, format="json")
         self.assertEqual(res.status_code, 400)
+        self.assertIn("closed on Friday", str(res.data["preferred_datetime"]))
 
     @expectedFailure
     def test_d05_profile_email_must_be_unique(self):

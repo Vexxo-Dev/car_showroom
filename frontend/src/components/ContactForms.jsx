@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { api, ApiError } from '../api/client'
 import { CONTACT_METHODS } from '../utils/format'
-import { hoursLabel, inputHour, showroom, showroomNowInput, zoneLabel } from '../utils/showroom'
+import { closedDay, hoursLabel, inputHour, showroom, showroomNowInput, zoneLabel } from '../utils/showroom'
 import { Alert, Field } from './ui'
 
 const emptyContact = { full_name: '', email: '', phone: '', contact_method: 'PHONE', website: '' }
@@ -109,9 +109,10 @@ export function EnquiryForm({ vehicleId, vehicleTitle }) {
   )
 }
 
-/** Tomorrow at 11:00 showroom time. */
+/** The next open day, from tomorrow, at 11:00 showroom time. */
 function defaultSlot() {
-  return `${showroomNowInput(24 * 60).slice(0, 10)}T11:00`
+  const slots = [1, 2, 3, 4, 5, 6, 7].map((days) => `${showroomNowInput(days * 24 * 60).slice(0, 10)}T11:00`)
+  return slots.find((slot) => !closedDay(slot)) || slots[0]
 }
 
 /** Mirrors the server rules; the datetime-local value is showroom local time. */
@@ -119,6 +120,8 @@ function validateSlot(value) {
   if (!value) return 'Choose your preferred date and time.'
   if (value < showroomNowInput(60)) return 'Choose a time at least one hour from now.'
   if (value > showroomNowInput(90 * 24 * 60)) return 'Test drives can be booked up to 90 days in advance.'
+  const closed = closedDay(value)
+  if (closed) return `The showroom is closed on ${closed}. Choose another day.`
   const hour = inputHour(value)
   if (hour < showroom.openingHour || hour >= showroom.closingHour) {
     return `Choose a time during showroom hours (${hoursLabel()}, ${zoneLabel()}).`

@@ -5,6 +5,7 @@ test.describe.configure({ mode: 'serial' })
 
 const nextWeekAt = (time) => {
   const d = new Date(Date.now() + 7 * 864e5)
+  if (d.getUTCDay() === 5) d.setUTCDate(d.getUTCDate() + 1) // closed on Friday
   return `${d.toISOString().slice(0, 10)}T${time}`
 }
 

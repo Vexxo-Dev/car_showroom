@@ -89,6 +89,9 @@ class PublicTestDriveSerializer(_PublicContactSerializer):
             raise serializers.ValidationError("Test drives can be booked up to 90 days in advance.")
         # Times without an offset are read as showroom local time (TIME_ZONE) by DRF.
         local = timezone.localtime(value)
+        day = settings.WEEKDAYS[local.weekday()]
+        if day in settings.SHOWROOM_CLOSED_DAYS:
+            raise serializers.ValidationError(f"The showroom is closed on {day.capitalize()}. Choose another day.")
         opens, closes = settings.SHOWROOM_OPENING_HOUR, settings.SHOWROOM_CLOSING_HOUR
         if not (opens <= local.hour < closes):
             raise serializers.ValidationError(
