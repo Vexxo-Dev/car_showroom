@@ -28,7 +28,6 @@ class KnownDefectTests(BaseAPITest):
         return TestDriveRequest.objects.create(customer=self.customer, vehicle=self.vehicle,
                                                preferred_datetime=future_slot())
 
-    @expectedFailure
     def test_d01_main_photo_can_be_deleted(self):
         main = VehicleImage.objects.create(vehicle=self.vehicle, image="main.jpg", is_primary=True)
         other = VehicleImage.objects.create(vehicle=self.vehicle, image="other.jpg")

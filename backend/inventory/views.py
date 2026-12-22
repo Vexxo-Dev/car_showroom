@@ -215,7 +215,8 @@ class VehicleViewSet(mixins.CreateModelMixin, mixins.RetrieveModelMixin, mixins.
             was_primary = image.is_primary
             image.delete()
             if was_primary:
-                nxt = vehicle.images.first()
+                # Query again: vehicle.images is prefetched and still contains the deleted photo.
+                nxt = VehicleImage.objects.filter(vehicle=vehicle).first()
                 if nxt:
                     nxt.is_primary = True
                     nxt.save()
